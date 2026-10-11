@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Beako öffnen</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .button { display: inline-block; font: inherit; font-weight: 700; background: #E8B931; color: #1B1A17; border-radius: 999px; padding: 15px 28px; text-decoration: none; }
+  .center { text-align: center; }
+  .mascot { display: block; width: 120px; height: auto; margin: 0 auto 8px; }
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">B</div><strong>Beako</strong></header>
+<div class="card center">
+  <img class="mascot" src="email/beako-greeting.png" alt="">
+  <h1 id="title">Beako öffnen</h1>
+  <p id="body"></p>
+  <p><a class="button" id="go" href="beako://">In Beako öffnen</a></p>
+  <p class="muted" id="hint" role="status"></p>
+</div>
+<p class="muted"><a href="index.html">Beako</a> · <a id="help" href="support.html">Hilfe</a></p>
+</main>
+<script>
+  // The buttons in Beako's emails link here instead of straight to beako://:
+  // Gmail and other mail apps drop links with an app scheme, so a tap did
+  // nothing. This page is a normal https link every mail app opens; it hands
+  // over to the app (automatically on phones, or with the button) and says
+  // what to do when that can't work (no app installed, opened on a computer).
+  var TARGETS = { '': '', premium: 'premium', social: 'social', toolbox: 'toolbox' };
+  var params = new URLSearchParams(location.search);
+  var to = Object.prototype.hasOwnProperty.call(TARGETS, params.get('to') || '') ? TARGETS[params.get('to') || ''] : '';
+  var en = params.get('lang') === 'en';
+  var url = 'beako://' + to;
+  var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  var copy = en ? {
+    title: to === 'premium' ? 'Open Beako Premium' : 'Open Beako',
+    body: 'Tap the button – Beako opens right where you need it.',
+    button: 'Open in Beako',
+    phoneHint: 'Nothing happened? Then Beako isn’t installed on this phone yet.',
+    desktop: 'Beako is a phone app. Open this email on the phone where Beako is installed and tap the button there.',
+    help: 'Help'
+  } : {
+    title: to === 'premium' ? 'Beako Premium öffnen' : 'Beako öffnen',
+    body: 'Tipp auf den Button – Beako öffnet sich direkt an der richtigen Stelle.',
+    button: 'In Beako öffnen',
+    phoneHint: 'Nichts passiert? Dann ist Beako auf diesem Handy noch nicht installiert.',
+    desktop: 'Beako ist eine Handy-App. Öffne diese Mail auf dem Handy, auf dem Beako installiert ist, und tippe dort auf den Button.',
+    help: 'Hilfe'
+  };
+  if (en) document.documentElement.lang = 'en';
+  document.title = copy.title;
+  document.getElementById('title').textContent = copy.title;
+  document.getElementById('body').textContent = copy.body;
+  document.getElementById('help').textContent = copy.help;
+  var go = document.getElementById('go');
+  go.textContent = copy.button;
+  go.href = url;
+  var hint = document.getElementById('hint');
+  if (mobile) {
+    hint.textContent = copy.phoneHint;
+    // One automatic try; the button stays for browsers that wait for a tap.
+    setTimeout(function () { location.href = url; }, 150);
+  } else {
+    hint.textContent = copy.desktop;
+  }
+</script>
+</body>
+</html>
